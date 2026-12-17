@@ -6,6 +6,7 @@ import com.roomiemate.entity.Expense;
 import com.roomiemate.entity.ExpenseCategory;
 import com.roomiemate.entity.Room;
 import com.roomiemate.entity.User;
+import com.roomiemate.messaging.ExpenseEventProducer;
 import com.roomiemate.repository.ExpenseRepository;
 import com.roomiemate.repository.PaymentRepository;
 import com.roomiemate.repository.RoomRepository;
@@ -40,6 +41,9 @@ class ExpenseServiceTest {
 
     @Mock
     private UserRepository userRepository;
+
+    @Mock
+    private ExpenseEventProducer expenseEventProducer;
 
     @InjectMocks
     private ExpenseService expenseService;

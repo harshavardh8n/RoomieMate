@@ -1,5 +1,6 @@
 package com.roomiemate.service;
 
+import com.roomiemate.dto.messaging.ExpenseEvent;
 import com.roomiemate.dto.payment.PaymentResponse;
 import com.roomiemate.dto.payment.RecordPaymentRequest;
 import com.roomiemate.dto.payment.SimplifiedSettlementDto;
@@ -7,6 +8,7 @@ import com.roomiemate.dto.user.UserSummaryDto;
 import com.roomiemate.entity.*;
 import com.roomiemate.exception.BadRequestException;
 import com.roomiemate.exception.ResourceNotFoundException;
+import com.roomiemate.messaging.ExpenseEventProducer;
 import com.roomiemate.repository.ExpenseRepository;
 import com.roomiemate.repository.PaymentRepository;
 import com.roomiemate.repository.RoomRepository;
@@ -27,15 +29,18 @@ public class SettlementService {
     private final ExpenseRepository expenseRepository;
     private final RoomRepository roomRepository;
     private final UserRepository userRepository;
+    private final ExpenseEventProducer expenseEventProducer;
 
     public SettlementService(PaymentRepository paymentRepository,
                              ExpenseRepository expenseRepository,
                              RoomRepository roomRepository,
-                             UserRepository userRepository) {
+                             UserRepository userRepository,
+                             ExpenseEventProducer expenseEventProducer) {
         this.paymentRepository = paymentRepository;
         this.expenseRepository = expenseRepository;
         this.roomRepository = roomRepository;
         this.userRepository = userRepository;
+        this.expenseEventProducer = expenseEventProducer;
     }
 
     @Transactional
@@ -69,6 +74,13 @@ public class SettlementService {
                 .build();
 
         Payment saved = paymentRepository.save(payment);
+        expenseEventProducer.publish(new ExpenseEvent(
+                "PAYMENT_SETTLED",
+                roomId,
+                payer.getEmail(),
+                paymentAmount,
+                "Settled payment to " + receiver.getEmail()
+        ));
         return PaymentResponse.fromEntity(saved);
     }
 

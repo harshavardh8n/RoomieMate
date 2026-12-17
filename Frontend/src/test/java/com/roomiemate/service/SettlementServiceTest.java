@@ -2,6 +2,7 @@ package com.roomiemate.service;
 
 import com.roomiemate.dto.payment.SimplifiedSettlementDto;
 import com.roomiemate.entity.*;
+import com.roomiemate.messaging.ExpenseEventProducer;
 import com.roomiemate.repository.ExpenseRepository;
 import com.roomiemate.repository.PaymentRepository;
 import com.roomiemate.repository.RoomRepository;
@@ -33,6 +34,9 @@ class SettlementServiceTest {
 
     @Mock
     private UserRepository userRepository;
+
+    @Mock
+    private ExpenseEventProducer expenseEventProducer;
 
     @InjectMocks
     private SettlementService settlementService;

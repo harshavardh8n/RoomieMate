@@ -1,10 +1,12 @@
 package com.roomiemate.service;
 
 import com.roomiemate.dto.expense.*;
+import com.roomiemate.dto.messaging.ExpenseEvent;
 import com.roomiemate.dto.user.UserSummaryDto;
 import com.roomiemate.entity.*;
 import com.roomiemate.exception.BadRequestException;
 import com.roomiemate.exception.ResourceNotFoundException;
+import com.roomiemate.messaging.ExpenseEventProducer;
 import com.roomiemate.repository.ExpenseRepository;
 import com.roomiemate.repository.PaymentRepository;
 import com.roomiemate.repository.RoomRepository;
@@ -27,12 +29,14 @@ public class ExpenseService {
     private final PaymentRepository paymentRepository;
     private final RoomRepository roomRepository;
     private final UserRepository userRepository;
+    private final ExpenseEventProducer expenseEventProducer;
 
-    public ExpenseService(ExpenseRepository expenseRepository, PaymentRepository paymentRepository, RoomRepository roomRepository, UserRepository userRepository) {
+    public ExpenseService(ExpenseRepository expenseRepository, PaymentRepository paymentRepository, RoomRepository roomRepository, UserRepository userRepository, ExpenseEventProducer expenseEventProducer) {
         this.expenseRepository = expenseRepository;
         this.paymentRepository = paymentRepository;
         this.roomRepository = roomRepository;
         this.userRepository = userRepository;
+        this.expenseEventProducer = expenseEventProducer;
     }
 
     @Transactional
@@ -123,6 +127,13 @@ public class ExpenseService {
         }
 
         Expense savedExpense = expenseRepository.save(expense);
+        expenseEventProducer.publish(new ExpenseEvent(
+                "EXPENSE_ADDED",
+                roomId,
+                payer.getEmail(),
+                totalAmount,
+                savedExpense.getDescription()
+        ));
         return ExpenseResponse.fromEntity(savedExpense);
     }
 
