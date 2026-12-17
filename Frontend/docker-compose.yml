@@ -12,9 +12,20 @@ services:
       - DB_USERNAME=roomie
       - DB_PASSWORD=roomiepassword
       - JWT_SECRET=404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970
+      - ACTIVEMQ_BROKER_URL=tcp://activemq:61616
     depends_on:
       postgres-db:
         condition: service_healthy
+      activemq:
+        condition: service_started
+    restart: unless-stopped
+
+  activemq:
+    image: apache/activemq-classic:5.18.3
+    container_name: roomiemate-activemq
+    ports:
+      - "61616:61616"
+      - "8161:8161"
     restart: unless-stopped
 
   postgres-db:
@@ -33,6 +44,15 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
+    restart: unless-stopped
+
+  activity-service:
+    build: ../activity-service
+    container_name: roomiemate-activity
+    ports:
+      - "8081:8081"
+    environment:
+      - PORT=8081
     restart: unless-stopped
 
 volumes:

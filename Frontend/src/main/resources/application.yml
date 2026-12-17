@@ -9,6 +9,9 @@ spring:
   profiles:
     active: ${SPRING_PROFILES_ACTIVE:dev}
 
+  activemq:
+    broker-url: ${ACTIVEMQ_BROKER_URL:vm://localhost?broker.persistent=false}
+
   jackson:
     serialization:
       write-dates-as-timestamps: false
